@@ -2,6 +2,8 @@
 
 {{ if hasKey .packages "go" }}
 
+set -euo pipefail
+
 ###############################
 ## MAKE SURE GO IS INSTALLED ##
 ###############################
@@ -16,16 +18,13 @@ fi
 
 GO_VERSION="{{ .go.version }}"
 
-goenv install -s "$GO_VERSION"
-goenv global "$GO_VERSION"
-eval "$(goenv init -)"
-goenv rehash
+goenv use "$GO_VERSION" --global --yes
 
-if [[ $(command -v go) == "" ]]; then
+if ! go_version="$(goenv exec go version)"; then
   echo "Go is not installed, please check your Go installation."
   exit 1
 else
-  echo "Go is installed: $(go version)"
+  echo "Go is installed: $go_version"
 fi
 
 #########################
@@ -34,7 +33,9 @@ fi
 
 {{ range (.packages.go | sortAlpha | uniq) }}
 echo "Installing go package: {{ . }}"
-go install {{ . | quote }}
+goenv exec go install {{ . | quote }}
 {{ end }} # end for range
+
+goenv rehash
 
 {{ end }} # end for if (top)

@@ -201,8 +201,6 @@ check_goenv() {
   ok "goenv is installed"
 
   export GOENV_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/.goenv"
-  export PATH="$GOENV_ROOT/bin:$PATH"
-  eval "$(goenv init -)"
 
   expected_go_version="$(desired_go_version)"
   go_version_name="$(goenv version-name 2>/dev/null || true)"
@@ -220,12 +218,12 @@ check_goenv() {
     warn "goenv version is ${go_version_name}, expected ${expected_go_version}"
   fi
 
-  if ! command -v go >/dev/null 2>&1; then
-    warn "go is not currently available on PATH through goenv"
+  go_output="$(goenv exec go version 2>/dev/null || true)"
+  if [[ -z "$go_output" ]]; then
+    warn "Go is not currently available through goenv"
     return 0
   fi
 
-  go_output="$(go version 2>/dev/null || true)"
   if [[ "$go_output" == *"go${expected_go_version}"* ]]; then
     ok "Go runtime matches the repo target version ${expected_go_version}"
   else

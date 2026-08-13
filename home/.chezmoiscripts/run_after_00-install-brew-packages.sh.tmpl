@@ -13,7 +13,9 @@ echo "Installing brew packages"
 #########################
 
 {{ if or $hasTaps $hasBrews $hasCasks -}}
-brew bundle --file=/dev/stdin <<EOF
+# A dotfiles apply should install missing dependencies without unexpectedly
+# upgrading privileged casks such as Flox.
+brew bundle --no-upgrade --file=/dev/stdin <<EOF
 
 {{- if $hasTaps }}
 {{- range (.packages.brew.taps | sortAlpha | uniq) }}
