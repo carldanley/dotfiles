@@ -82,3 +82,8 @@ if [ -d $HOME/.config/env ] && [ ! -z "$(ls -A $HOME/.config/env)" ]; then
     source $file
   done
 fi
+
+# Rust toolchain installed by rustup.
+if [ -f "$HOME/.cargo/env" ]; then
+  source "$HOME/.cargo/env"
+fi
